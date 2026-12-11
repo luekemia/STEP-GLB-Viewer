@@ -28,6 +28,7 @@ export class ModelScene {
   private parts = new Map<number, PartEntry>();
   private resizeObserver: ResizeObserver;
   private renderMode: RenderMode = 'solid';
+  private overrideColor: THREE.Color | null = null;
 
   constructor(container: HTMLElement) {
     this.container = container;
@@ -134,6 +135,10 @@ export class ModelScene {
       }
       const solid = new THREE.Mesh(geometry, material);
       solid.name = data.name;
+      solid.userData.meshId = data.id;
+      if (material instanceof THREE.MeshStandardMaterial && material.map) {
+        material.userData.originalMap = material.map;
+      }
 
       const triangleCount = data.indices ? data.indices.length / 3 : data.positions.length / 9;
       // STL 等高密度网格不做边线提取，否则 EdgesGeometry 会消耗大量内存并卡死主线程
@@ -240,15 +245,13 @@ export class ModelScene {
     const { visible, edges } = part;
     if (part.isGltfMaterial) {
       mat.wireframe = this.renderMode === 'wireframe';
-      if ('color' in mat) mat.color.copy(part.baseColor);
-      if ('map' in mat && mat.map) {
-        mat.map.image = this.renderMode === 'wireframe'
-          ? null
-          : ((mat.map.userData.originalMap as HTMLImageElement | ImageBitmap | undefined) ?? mat.map.image);
-        mat.map.needsUpdate = true;
+      if ('color' in mat) {
+        mat.color.copy(this.renderMode === 'wireframe' ? new THREE.Color(0x7cc4ff) : part.baseColor);
       }
-      if (this.renderMode === 'wireframe' && 'map' in mat) {
-        mat.color.set(0x7cc4ff);
+      if ('map' in mat) {
+        mat.map = this.renderMode === 'wireframe'
+          ? null
+          : ((mat.userData.originalMap as THREE.Texture | null | undefined) ?? mat.map);
       }
       part.solid.visible = visible;
       return;
@@ -257,6 +260,7 @@ export class ModelScene {
       mat.wireframe = false;
       part.solid.visible = visible && this.renderMode !== 'wireframe';
       edges.visible = visible;
+      mat.color.copy(this.overrideColor ?? part.baseColor);
       (edges.material as THREE.LineBasicMaterial).color.set(
         this.renderMode === 'wireframe' ? 0x7cc4ff : 0x1b2230,
       );
@@ -264,10 +268,18 @@ export class ModelScene {
     } else {
       // 高密度网格：线框模式直接用三角形线框，叠加模式不画边线以免满屏黑线
       mat.wireframe = this.renderMode === 'wireframe';
-      mat.color.copy(part.baseColor);
-      if (this.renderMode === 'wireframe') mat.color.set(0x7cc4ff);
+      mat.color.copy(this.renderMode === 'wireframe' ? new THREE.Color(0x7cc4ff) : (this.overrideColor ?? part.baseColor));
       part.solid.visible = visible;
     }
+  }
+
+  setOverrideColor(hex: string | null) {
+    this.overrideColor = hex ? new THREE.Color(hex) : null;
+    this.parts.forEach((part) => this.applyPartRenderMode(part));
+  }
+
+  hasColoredMaterials(): boolean {
+    return Array.from(this.parts.values()).some((p) => p.isGltfMaterial);
   }
 
   setRenderMode(mode: RenderMode) {
@@ -279,7 +291,19 @@ export class ModelScene {
   setAxesVisible(v: boolean) { this.axes.visible = v; }
 
   getExportRoot(visibleOnly = false): THREE.Group {
-    if (!visibleOnly) return this.modelGroup;
+    if (!visibleOnly) {
+      const group = new THREE.Group();
+      group.name = this.modelGroup.name || 'model';
+      this.modelGroup.updateMatrixWorld(true);
+      this.modelGroup.children.forEach((obj) => {
+        const clone = obj.clone(true);
+        clone.matrix.copy(obj.matrixWorld);
+        clone.matrix.decompose(clone.position, clone.quaternion, clone.scale);
+        group.add(clone);
+      });
+      this.resetWireframe(group);
+      return group;
+    }
     this.modelGroup.updateMatrixWorld(true);
     const group = new THREE.Group();
     group.name = this.modelGroup.name || 'model';
@@ -289,9 +313,6 @@ export class ModelScene {
         const material = Array.isArray(obj.material)
           ? obj.material.map((m) => m.clone())
           : obj.material.clone();
-        if (material instanceof THREE.MeshStandardMaterial && material.wireframe) {
-          material.wireframe = false;
-        }
         const clone = new THREE.Mesh(geometry, material);
         clone.name = obj.name;
         clone.matrix.copy(obj.matrixWorld);
@@ -299,7 +320,30 @@ export class ModelScene {
         group.add(clone);
       }
     });
+    this.resetWireframe(group);
     return group;
+  }
+
+  private resetWireframe(group: THREE.Group) {
+    group.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) {
+        obj.visible = true;
+        const part = this.parts.get(Number(obj.userData.meshId));
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        const cleaned = mats.map((m) => {
+          const mat = m.clone();
+          if ('wireframe' in mat) (mat as THREE.MeshStandardMaterial).wireframe = false;
+          if (mat instanceof THREE.MeshStandardMaterial && part && !part.isGltfMaterial) {
+            mat.color.copy(this.overrideColor ?? part.baseColor);
+          }
+          if (mat instanceof THREE.MeshStandardMaterial && mat.userData.originalMap) {
+            mat.map = mat.userData.originalMap as THREE.Texture;
+          }
+          return mat;
+        });
+        obj.material = Array.isArray(obj.material) ? cleaned : cleaned[0];
+      }
+    });
   }
 
   setSmoothShading(enabled: boolean) {

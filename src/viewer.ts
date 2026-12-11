@@ -149,6 +149,7 @@ async function loadBuffer(buffer: ArrayBuffer, name: string, size: number) {
       currentFileName = name;
       currentFileSize = size;
       renderModel();
+      showToast('STL 不含颜色与材质，可在左侧「显示颜色」中更换外观', 'success');
     } catch (err) {
       showError(`STL 解析失败：${err instanceof Error ? err.message : String(err)}`);
     }
@@ -390,32 +391,74 @@ function baseFileName() {
 
 $('export-stl-btn').addEventListener('click', () => {
   if (!currentResult) return;
+  if (sceneManager.hasColoredMaterials()) {
+    $('stl-export-modal').hidden = false;
+    return;
+  }
+  doExportStl();
+});
+
+function doExportStl() {
+  if (!currentResult) return;
+  $('stl-export-modal').hidden = true;
   const visibleOnly = $<HTMLInputElement>('export-visible-only').checked;
   try {
     const { blob, triangleCount } = exportBinaryStl(sceneManager.getExportRoot(visibleOnly));
     downloadBlob(blob, `${baseFileName()}.stl`);
-    showToast(`已导出 STL（${triangleCount.toLocaleString()} 个三角面，${formatBytes(blob.size)}）`, 'success');
+    showToast(`已导出 STL（${triangleCount.toLocaleString()} 面）· 不含颜色贴图，保留外观请用 GLB`, 'success');
   } catch (err) {
     showToast(`导出 STL 失败：${err instanceof Error ? err.message : String(err)}`);
   }
+}
+
+function closeStlModal() {
+  $('stl-export-modal').hidden = true;
+}
+$('stl-export-close').addEventListener('click', closeStlModal);
+$('stl-export-cancel').addEventListener('click', closeStlModal);
+$('stl-export-confirm').addEventListener('click', doExportStl);
+$('stl-export-instead-glb').addEventListener('click', () => {
+  closeStlModal();
+  void doExportGlb();
+});
+$('stl-export-modal').addEventListener('click', (e) => {
+  if (e.target === $('stl-export-modal')) closeStlModal();
 });
 
-$('export-glb-btn').addEventListener('click', async () => {
+$('color-swatches').addEventListener('click', (e) => {
+  const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.swatch');
+  if (!btn) return;
+  $('color-swatches').querySelectorAll('.swatch').forEach((el) => el.classList.remove('active'));
+  btn.classList.add('active');
+  sceneManager.setOverrideColor(btn.dataset.color || null);
+});
+
+$('custom-color').addEventListener('input', (e) => {
+  const hex = (e.target as HTMLInputElement).value;
+  $('color-swatches').querySelectorAll('.swatch').forEach((el) => el.classList.remove('active'));
+  sceneManager.setOverrideColor(hex);
+});
+
+async function doExportGlb() {
   if (!currentResult) return;
   const btn = $<HTMLButtonElement>('export-glb-btn');
   const visibleOnly = $<HTMLInputElement>('export-visible-only').checked;
   btn.disabled = true;
   try {
-    const root = visibleOnly ? sceneManager.getExportRoot(true) : sceneManager.getExportRoot(false);
+    const root = sceneManager.getExportRoot(visibleOnly);
     sceneManager.restoreMaterials();
     const blob = await exportGlb(root);
     downloadBlob(blob, `${baseFileName()}.glb`);
-    showToast(`已导出 GLB（${formatBytes(blob.size)}）`, 'success');
+    showToast(`已导出 GLB（保留颜色与材质，${formatBytes(blob.size)}）`, 'success');
   } catch (err) {
     showToast(`导出 GLB 失败：${err instanceof Error ? err.message : String(err)}`);
   } finally {
     btn.disabled = false;
   }
+}
+
+$('export-glb-btn').addEventListener('click', () => {
+  void doExportGlb();
 });
 
 toolbar.addEventListener('click', (e) => {

@@ -7,16 +7,14 @@
 
 | 文件 | 来源 / 作者 | 许可证 | 发布合规要求 |
 |---|---|---|---|
-| `01-cube.stp` | 简单立方体测试件（CAX-IF / OCCT 测试集） | 功能演示用测试几何 | 仅作基础功能演示 |
-| `02-rounded-cube.step` | 圆角立方体测试件（CAX-IF / OCCT 测试集） | 功能演示用测试几何 | 仅作基础功能演示 |
-| `03-conical-surface.step` | 圆锥曲面测试件（CAX-IF / OCCT 测试集） | 功能演示用测试几何 | 仅作基础功能演示 |
-| `04-assembly-as1-pe-203.stp` | CAX-IF 标准装配测试件 `as1_pe_203.stp`，经 [occt-import-js](https://github.com/kovacsv/occt-import-js) 测试集分发 | 工业 CAD 互操作测试件 | 仅用于软件兼容性演示，不代表任何真实商业产品 |
-| `05-dm1-id-214.stp` | CAX-IF 标准测试件 `dm1-id-214.stp`，经 occt-import-js 测试集分发 | 工业 CAD 互操作测试件 | 仅用于软件兼容性演示 |
-| `06-low-poly-benchy.stl` | 3D Benchy，原型 © Creative Tools AB；低面网格由 Blender 3.1 导出 | CC BY 4.0（3D Benchy 官网现行许可） | 在「致谢」中标注原型作者及来源链接 |
-| `07-slotted-disk.stl` | 本项目程序生成的几何测试件 | 项目自有 | 无外部限制 |
-| `08-pr2-head-pan.stl` | Willow Garage PR2 Description（经 MoveIt `moveit_resources/pr2_description` 分发） | BSD License | 在「致谢」中标注来源与 BSD 许可 |
-| `BoomBox.glb` | Microsoft（glTF 转换与 Khronos 分发） | CC0 1.0（公有领域） | 可商用、修改、再分发，无强制署名要求 |
-| `ToyCar.glb` | 初始车模 © 2020 Guido Odendahl；场景与材质 © 2020 Eric Chadwick | CC0 1.0（公有领域） | 可商用、修改、再分发，无强制署名要求 |
+| `01-boombox.glb` | Microsoft（glTF 转换与 Khronos 分发） | CC0 1.0（公有领域） | 可商用、修改、再分发，无强制署名要求 |
+| `02-toycar.glb` | 初始车模 © 2020 Guido Odendahl；场景与材质 © 2020 Eric Chadwick | CC0 1.0（公有领域） | 可商用、修改、再分发，无强制署名要求 |
+| `03-complex-corset.stl` | © 2017 UX3D / Microsoft（由 Khronos `Corset.glb` 转换为 100mm 二进制 STL） | CC0 1.0（公有领域） | 可商用、修改、再分发，无强制署名要求 |
+| `04-stanford-bunny.stl` | 斯坦福大学图形实验室（Stanford Computer Graphics Laboratory）三维扫描数据，经 `common-3d-test-models` 分发并转为 120mm STL | 学术公开测试数据 | 仅用于软件网格与性能测试；如需严格纯商用发布包，建议后续替换为 CC0 高面数模型 |
+
+### 归档未打包的测试模型（`sample-models/`，不进入 `dist`）
+- `01-cube.stp` ~ `05-dm1-id-214.stp`：CAX-IF / occt-import-js 测试集（工业互操作测试件），已从默认内置示例中移除。
+- `06-low-poly-benchy.stl`（CC BY）、`07-slotted-disk.stl`（自生成）、`08-pr2-head-pan.stl`（BSD）：保留在本地归档目录供回归测试。
 
 ## 二、本地测试模型（`glb-preview-site/`，不打包进扩展 `dist`）
 
