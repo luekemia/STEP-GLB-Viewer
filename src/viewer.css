@@ -69,8 +69,14 @@ select {
 
 .btn-secondary { background: #232a3a; border-color: #333d52; color: #d5dce8; padding: 6px 10px; font-size: 12px; }
 .btn-secondary:hover { background: #2d3648; border-color: #46536e; }
-.export-buttons { gap: 8px !important; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+.export-buttons { gap: 8px !important; margin-bottom: 0 !important; }
 .export-buttons .btn { flex: 1; justify-content: center; }
+.export-notice {
+  font-size: 11px; color: #9aa6ba; background: rgba(255,255,255,0.04);
+  border: 1px dashed #333d52; border-radius: 6px; padding: 6px 8px; margin: 6px 0 10px;
+  text-align: center; line-height: 1.5;
+}
 
 .inspect-summary { font-size: 12px; font-weight: 600; padding: 6px 8px; border-radius: 6px; margin-bottom: 6px; }
 .inspect-summary.ok { color: #7ee0a3; background: rgba(46, 160, 96, 0.12); }
