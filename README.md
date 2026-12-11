@@ -8,7 +8,7 @@
 - **在线演示（GitHub Pages）**：https://luekemia.github.io/step-viewer/
 - **Chrome 扩展（Manifest V3）**：下载仓库后加载 `dist/` 目录即可使用
 
-![STEP Viewer 界面预览 — ToyCar PBR 材质与装配展示](docs/hero-toycar.png)
+![STEP Viewer 操作演示 — GLB PBR 材质、线框切换、STL 网格体检与导出咨询](docs/demo.gif)
 
 ---
 
