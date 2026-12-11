@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "STEP Viewer — 本地 CAD 查看器",
+  "name": "STEP / GLB Viewer — 本地 CAD 与 3D 模型查看器",
   "description": "View STEP, STP, STL, GLB, IGES and BREP 3D models locally in your browser. Assembly tree, part visibility, mesh inspection and screenshots. 100% offline, no uploads.",
   "version": "0.1.0",
   "action": {
-    "default_title": "打开 STEP Viewer",
+    "default_title": "打开 STEP / GLB Viewer",
     "default_popup": "popup.html"
   },
   "background": {
