@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>STEP Viewer — 本地 CAD 查看器</title>
+    <title>STEP Viewer</title>
     <link rel="icon" type="image/png" href="./icons/icon32.png" />
     <script type="module" crossorigin src="./assets/viewer.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
-    <link rel="stylesheet" crossorigin href="./assets/viewer-Wa2akTw_.css">
+    <link rel="modulepreload" crossorigin href="./assets/i18n-C1u_RKlQ.js">
+    <link rel="stylesheet" crossorigin href="./assets/viewer-CZdEFEWn.css">
   </head>
   <body>
     <header class="topbar">
@@ -15,24 +15,24 @@
         <div class="brand-mark">S</div>
         <div>
           <h1>STEP Viewer</h1>
-          <p>100% 本地解析 · 不上传任何文件</p>
+          <p data-i18n="app.subtitle"></p>
         </div>
       </div>
       <div class="top-actions">
         <label class="sample-select">
-          <span>示例模型</span>
+          <span data-i18n="sample.label"></span>
           <select id="sample-select">
-            <option value="">选择示例…</option>
-            <option value="01-boombox.glb">01 · GLB 音箱 BoomBox (CC0, 6千面)</option>
-            <option value="02-toycar.glb">02 · GLB 玩具车 ToyCar (CC0, 10.9万面)</option>
-            <option value="03-complex-corset.stl">03 · STL 复古束身衣 Corset (CC0, 1.8万面)</option>
-            <option value="04-stanford-bunny.stl">04 · STL Stanford 兔 (6.9万面)</option>
+            <option value="" data-i18n="sample.placeholder"></option>
+            <option value="01-boombox.glb" data-i18n="sample.01"></option>
+            <option value="02-toycar.glb" data-i18n="sample.02"></option>
+            <option value="03-complex-corset.stl" data-i18n="sample.03"></option>
+            <option value="04-stanford-bunny.stl" data-i18n="sample.04"></option>
           </select>
         </label>
-        <button id="credits-btn" class="btn" title="第三方素材与开源许可">致谢</button>
+        <button id="credits-btn" class="btn" data-i18n="btn.credits"></button>
         <button id="open-btn" class="btn btn-primary">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          打开 CAD / STL 文件
+          <span data-i18n="btn.open"></span>
         </button>
         <input id="file-input" type="file" accept=".step,.stp,.iges,.igs,.brep,.stl,.glb" hidden />
       </div>
@@ -41,72 +41,68 @@
     <main class="workspace">
       <aside class="sidebar" id="sidebar">
         <div class="sidebar-section">
-          <div class="section-title">模型信息</div>
-          <div class="model-meta" id="model-meta">
-            <div class="meta-empty">尚未加载模型</div>
-          </div>
+          <div class="section-title" data-i18n="sec.info"></div>
+          <div class="model-meta" id="model-meta"></div>
         </div>
         <div class="sidebar-section" id="inspection-section" hidden>
-          <div class="section-title">基础网格检查</div>
+          <div class="section-title" data-i18n="sec.inspect"></div>
           <div id="inspection-summary" class="inspect-summary"></div>
           <div id="inspection-detail" class="inspect-detail"></div>
-          <p class="inspect-note">基础几何参考，不替代专业切片与壁厚分析。</p>
+          <p class="inspect-note" data-i18n="inspect.note"></p>
         </div>
         <div class="sidebar-section flex-grow">
           <div class="section-title row-between">
-            <span>装配层级</span>
+            <span data-i18n="sec.tree"></span>
             <div class="tree-actions">
-              <button id="expand-all" title="全部展开">展开</button>
-              <button id="collapse-all" title="全部收起">收起</button>
+              <button id="expand-all" data-i18n="btn.expand"></button>
+              <button id="collapse-all" data-i18n="btn.collapse"></button>
             </div>
           </div>
-          <div class="tree-container" id="tree-container">
-            <div class="tree-empty">打开文件后显示零件树</div>
-          </div>
+          <div class="tree-container" id="tree-container"></div>
         </div>
         <div class="sidebar-section">
-          <div class="section-title">显示设置</div>
+          <div class="section-title" data-i18n="sec.display"></div>
           <div class="control-row">
-            <span>渲染模式</span>
+            <span data-i18n="display.mode"></span>
             <div class="segmented" id="render-mode">
-              <button data-mode="solid" class="active">实体</button>
-              <button data-mode="wireframe">线框</button>
-              <button data-mode="overlay">叠加</button>
+              <button data-mode="solid" class="active" data-i18n="mode.solid"></button>
+              <button data-mode="wireframe" data-i18n="mode.wireframe"></button>
+              <button data-mode="overlay" data-i18n="mode.overlay"></button>
             </div>
           </div>
           <div class="control-row" id="deflection-row">
-            <span>网格精度</span>
+            <span data-i18n="display.precision"></span>
             <select id="deflection-select">
-              <option value="0.001">精细</option>
-              <option value="0.005" selected>标准</option>
-              <option value="0.02">快速</option>
+              <option value="0.001" data-i18n="prec.fine"></option>
+              <option value="0.005" selected data-i18n="prec.standard"></option>
+              <option value="0.02" data-i18n="prec.fast"></option>
             </select>
           </div>
           <div class="control-row" id="smooth-row" hidden>
-            <label class="checkbox-label"><input type="checkbox" id="toggle-smooth" /> STL 平滑着色</label>
+            <label class="checkbox-label"><input type="checkbox" id="toggle-smooth" /> <span data-i18n="stl.smooth"></span></label>
           </div>
           <div class="control-row color-row">
-            <span>显示颜色</span>
+            <span data-i18n="display.color"></span>
             <div class="color-swatches" id="color-swatches">
-              <button data-color="" class="swatch original active" title="原色">A</button>
-              <button data-color="#3b4252" class="swatch" style="background:#3b4252" title="深灰"></button>
-              <button data-color="#2f6fed" class="swatch" style="background:#2f6fed" title="工业蓝"></button>
-              <button data-color="#e8793a" class="swatch" style="background:#e8793a" title="活力橙"></button>
-              <button data-color="#4e8c5a" class="swatch" style="background:#4e8c5a" title="军绿"></button>
-              <input type="color" id="custom-color" value="#b8c0d0" title="自定义颜色" />
+              <button data-color="" class="swatch original active" data-i18n-title="swatch.original">A</button>
+              <button data-color="#3b4252" class="swatch" style="background:#3b4252" data-i18n-title="swatch.gray"></button>
+              <button data-color="#2f6fed" class="swatch" style="background:#2f6fed" data-i18n-title="swatch.blue"></button>
+              <button data-color="#e8793a" class="swatch" style="background:#e8793a" data-i18n-title="swatch.orange"></button>
+              <button data-color="#4e8c5a" class="swatch" style="background:#4e8c5a" data-i18n-title="swatch.green"></button>
+              <input type="color" id="custom-color" value="#b8c0d0" data-i18n-title="swatch.custom" />
             </div>
           </div>
           <div class="control-row">
-            <label class="checkbox-label"><input type="checkbox" id="export-visible-only" /> 仅导出可见零件</label>
+            <label class="checkbox-label"><input type="checkbox" id="export-visible-only" /> <span data-i18n="export.visibleOnly"></span></label>
           </div>
           <div class="control-row export-buttons">
-            <button id="export-stl-btn" class="btn btn-secondary" disabled title="导出功能暂未开放">导出 STL</button>
-            <button id="export-glb-btn" class="btn btn-secondary" disabled title="导出功能暂未开放">导出 GLB</button>
+            <button id="export-stl-btn" class="btn btn-secondary" disabled data-i18n="export.stl" data-i18n-title="export.disabled"></button>
+            <button id="export-glb-btn" class="btn btn-secondary" disabled data-i18n="export.glb" data-i18n-title="export.disabled"></button>
           </div>
-          <div class="export-notice">若需要导出功能，请联系作者</div>
+          <button type="button" id="contact-author-btn" class="export-notice" data-i18n="contact.cta"></button>
           <div class="control-row">
-            <label class="checkbox-label"><input type="checkbox" id="toggle-grid" checked /> 地面网格</label>
-            <label class="checkbox-label"><input type="checkbox" id="toggle-axes" checked /> 坐标轴</label>
+            <label class="checkbox-label"><input type="checkbox" id="toggle-grid" checked /> <span data-i18n="toggle.grid"></span></label>
+            <label class="checkbox-label"><input type="checkbox" id="toggle-axes" checked /> <span data-i18n="toggle.axes"></span></label>
           </div>
         </div>
       </aside>
@@ -119,33 +115,33 @@
             <div class="drop-icon">
               <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
             </div>
-            <h2>拖入 STEP / STL 工程文件开始查看</h2>
+            <h2 data-i18n="empty.title"></h2>
             <p>支持 <code>.step</code> <code>.stp</code> <code>.stl</code> <code>.glb</code> <code>.iges</code> <code>.igs</code> <code>.brep</code></p>
-            <button class="btn btn-primary" id="empty-open-btn">选择本地文件</button>
-            <span class="privacy-hint">文件仅在您的浏览器内通过 WebAssembly 解析，绝不离开本机</span>
+            <button class="btn btn-primary" id="empty-open-btn" data-i18n="btn.choose"></button>
+            <span class="privacy-hint" data-i18n="privacy.hint"></span>
           </div>
         </div>
 
         <div class="drag-overlay" id="drag-overlay">
-          <div class="drag-box">松开鼠标以加载模型</div>
+          <div class="drag-box" data-i18n="drop.hint"></div>
         </div>
 
         <div class="loading-overlay" id="loading-overlay" hidden>
           <div class="spinner"></div>
-          <div class="loading-text" id="loading-text">正在加载几何内核…</div>
+          <div class="loading-text" id="loading-text"></div>
           <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
         </div>
 
         <div class="viewport-toolbar" id="viewport-toolbar" hidden>
-          <button data-view="iso" title="等轴测视图">等轴</button>
-          <button data-view="front" title="正视图 (Z+)">正视</button>
-          <button data-view="top" title="俯视图 (Y+)">俯视</button>
-          <button data-view="side" title="侧视图 (X+)">侧视</button>
+          <button data-view="iso" data-i18n="view.iso" data-i18n-title="view.iso.title"></button>
+          <button data-view="front" data-i18n="view.front" data-i18n-title="view.front.title"></button>
+          <button data-view="top" data-i18n="view.top" data-i18n-title="view.top.title"></button>
+          <button data-view="side" data-i18n="view.side" data-i18n-title="view.side.title"></button>
           <div class="divider"></div>
-          <button id="fit-btn" title="适应窗口 (F)">适应</button>
-          <button id="reset-btn" title="重置视角 (R)">重置</button>
+          <button id="fit-btn" data-i18n="view.fit" title="F"></button>
+          <button id="reset-btn" data-i18n="view.reset" title="R"></button>
           <div class="divider"></div>
-          <button id="screenshot-btn" title="导出截图">截图</button>
+          <button id="screenshot-btn" data-i18n="btn.screenshot" data-i18n-title="screenshot.title"></button>
         </div>
 
         <div class="statusbar" id="statusbar" hidden>
@@ -158,23 +154,45 @@
     <div id="credits-modal" class="modal-overlay" hidden>
       <div class="modal-card">
         <div class="modal-header">
-          <h3>第三方素材与开源许可</h3>
-          <button id="credits-close" class="btn">关闭</button>
+          <h3 data-i18n="credits.title"></h3>
+          <button id="credits-close" class="btn" data-i18n="btn.close"></button>
         </div>
         <div class="modal-body">
-          <p>本扩展所有模型解析与渲染均在本地完成，不上传任何用户文件。</p>
-          <h4>示例模型（Sample Models）</h4>
+          <p>All model parsing and rendering run locally in your browser. No user files are ever uploaded.</p>
+          <h4>Sample Models</h4>
           <ul>
-            <li><strong>01 BoomBox</strong>：© 2017 Public Domain (CC0 1.0)，Microsoft；glTF 转换与分发遵循 CC0 1.0。</li>
-            <li><strong>02 ToyCar</strong>：© 2020 Guido Odendahl（初始车模）与 Eric Chadwick（场景与材质扩展），CC0 1.0。</li>
-            <li><strong>03 STL 复古束身衣 Corset</strong>：© 2017 UX3D / Microsoft，CC0 1.0；由官方 GLB 网格转换为 100mm 高二进制 STL。</li>
-            <li><strong>04 STL Stanford 兔</strong>：斯坦福大学图形实验室（Stanford Computer Graphics Laboratory）三维扫描公开测试数据，由 OBJ 转换为 120mm 高二进制 STL（69,451 三角面），仅用于软件性能与网格算法测试。</li>
+            <li><strong>01 BoomBox</strong>: CC0 1.0, © 2017 Microsoft / Public Domain.</li>
+            <li><strong>02 ToyCar</strong>: CC0 1.0, © 2020 Guido Odendahl (initial model) & Eric Chadwick (scene & material extensions).</li>
+            <li><strong>03 STL Corset</strong>: CC0 1.0, © 2017 UX3D / Microsoft; converted from official glTF sample to a 100mm binary STL.</li>
+            <li><strong>04 STL Stanford Bunny</strong>: Stanford Computer Graphics Laboratory 3D scanning repository; converted from OBJ to a 120mm binary STL (69,451 tris) for mesh & performance testing.</li>
           </ul>
-          <h4>开源组件（Open Source Libraries）</h4>
+          <h4>Open Source Libraries</h4>
           <ul>
-            <li><strong>Three.js</strong> — MIT License, © three.js authors。</li>
-            <li><strong>occt-import-js</strong> — LGPL-2.1，基于 Open CASCADE Technology (OCCT, LGPL-2.1)。本扩展在 Web Worker 中通过 WASM 调用其解析能力，未修改上游 Open CASCADE 几何算法，仅对 Embind JS 胶水层做了 MV3 CSP 兼容补丁（完整补丁随源码公开）。</li>
+            <li><strong>Three.js</strong> — MIT License, © three.js authors.</li>
+            <li><strong>occt-import-js</strong> — LGPL-2.1, based on Open CASCADE Technology (OCCT, LGPL-2.1). Runs in a Web Worker via WASM with an MV3 CSP compatibility patch on the Embind JS glue layer (patch included in the source repository).</li>
           </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="contact-modal" hidden>
+      <div class="modal-card contact-card">
+        <div class="modal-header">
+          <h3 data-i18n="contact.title"></h3>
+          <button class="modal-close" id="contact-close" aria-label="Close">×</button>
+        </div>
+        <div class="modal-body">
+          <p data-i18n="contact.desc"></p>
+          <ul class="contact-perks">
+            <li data-i18n-html="contact.perk1"></li>
+            <li data-i18n-html="contact.perk2"></li>
+            <li data-i18n-html="contact.perk3"></li>
+          </ul>
+          <p class="muted" data-i18n="contact.hint"></p>
+        </div>
+        <div class="modal-actions contact-actions">
+          <a class="btn btn-secondary" href="https://github.com/luekemia/step-viewer/issues/new" target="_blank" rel="noopener" data-i18n="contact.github"></a>
+          <button class="btn btn-primary" id="copy-email-btn" type="button" data-i18n="contact.copyEmail"></button>
         </div>
       </div>
     </div>
@@ -182,18 +200,18 @@
     <div class="modal-overlay" id="stl-export-modal" hidden>
       <div class="modal-card stl-export-card">
         <div class="modal-header">
-          <h3>导出 STL 提示</h3>
-          <button class="modal-close" id="stl-export-close" aria-label="关闭">×</button>
+          <h3 data-i18n="stlModal.title"></h3>
+          <button class="modal-close" id="stl-export-close" aria-label="Close">×</button>
         </div>
         <div class="modal-body">
-          <p><strong>STL 格式仅包含三角面几何数据，不支持保存颜色、材质和贴图。</strong></p>
-          <p>当前模型包含 GLB 材质或贴图，导出为 STL 后再次打开会变成统一的纯色模型。</p>
-          <p class="muted">如需保留颜色、贴图与装配层级用于展示，建议选择「改为导出 GLB」；如仅用于 3D 打印切片，可继续导出 STL。</p>
+          <p data-i18n-html="stlModal.desc1"></p>
+          <p data-i18n="stlModal.desc2"></p>
+          <p class="muted" data-i18n="stlModal.hint"></p>
         </div>
         <div class="modal-actions">
-          <button class="btn btn-secondary" id="stl-export-cancel">取消</button>
-          <button class="btn btn-secondary" id="stl-export-instead-glb">改为导出 GLB</button>
-          <button class="btn btn-primary" id="stl-export-confirm">仍导出 STL</button>
+          <button class="btn btn-secondary" id="stl-export-cancel" data-i18n="btn.cancel"></button>
+          <button class="btn btn-secondary" id="stl-export-instead-glb" data-i18n="btn.exportGlbInstead"></button>
+          <button class="btn btn-primary" id="stl-export-confirm" data-i18n="btn.exportStlAnyway"></button>
         </div>
       </div>
     </div>
