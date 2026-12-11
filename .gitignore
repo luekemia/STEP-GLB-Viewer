@@ -2,7 +2,7 @@ node_modules/
 dist/
 .DS_Store
 
-# 本地测试与预览产物（不进入仓库）
-glb-preview-site/
-sample-models/
-test-exports/
+# 本地测试与预览产物（不进入仓库，仅匹配根目录）
+/glb-preview-site/
+/sample-models/
+/test-exports/

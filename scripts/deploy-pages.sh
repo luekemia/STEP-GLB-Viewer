@@ -12,7 +12,7 @@ git worktree add /tmp/step-viewer-pages -B gh-pages origin/gh-pages 2>/dev/null 
 cp -R dist/. /tmp/step-viewer-pages/
 touch /tmp/step-viewer-pages/.nojekyll
 cd /tmp/step-viewer-pages
-git add .
+git add -f .
 git commit -m "deploy: update GitHub Pages build ($(date +%Y-%m-%d\ %H:%M))" || true
 git push origin gh-pages
 cd "$ROOT_DIR"
