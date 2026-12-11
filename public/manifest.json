@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "STEP Viewer — 本地 CAD 查看器",
+  "description": "在浏览器本地查看 STEP / STL / GLB / IGES / BREP 3D 模型，支持网格检查与 STL / GLB 导出，无需上传。",
+  "version": "0.1.0",
+  "action": {
+    "default_title": "打开 STEP Viewer",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "assets/background.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "permissions": ["contextMenus"],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["assets/*", "viewer.html"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

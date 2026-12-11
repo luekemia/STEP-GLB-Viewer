@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      body { width: 260px; margin: 0; font-family: -apple-system, "PingFang SC", sans-serif; background: #0f1218; color: #e8ebf0; padding: 14px; }
+      h1 { font-size: 15px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+      .mark { width: 22px; height: 22px; border-radius: 6px; background: #4f8cff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+      p { font-size: 12px; color: #98a2b3; margin: 0 0 12px; line-height: 1.5; }
+      button { width: 100%; padding: 9px 12px; border: none; border-radius: 7px; background: #4f8cff; color: white; font-size: 13px; cursor: pointer; font-weight: 500; }
+      button:hover { background: #3f7aee; }
+      .note { font-size: 11px; color: #6b7688; margin-top: 8px; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <h1><span class="mark">S</span> STEP Viewer</h1>
+    <p>在浏览器本地查看 CAD 工程模型，无需安装重型软件，文件不上传。</p>
+    <button id="open-viewer">打开查看器</button>
+    <div class="note">支持 STEP / STP / STL / IGES / BREP</div>
+    <script type="module" src="./src/popup.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>STEP Viewer — 本地 CAD 查看器</title>
+    <link rel="stylesheet" href="./src/viewer.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div>
+          <h1>STEP Viewer</h1>
+          <p>100% 本地解析 · 不上传任何文件</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <label class="sample-select">
+          <span>示例模型</span>
+          <select id="sample-select">
+            <option value="">选择示例…</option>
+            <option value="01-cube.stp">01 · 基础立方体</option>
+            <option value="02-rounded-cube.step">02 · 圆角立方体</option>
+            <option value="03-conical-surface.step">03 · 锥面零件</option>
+            <option value="04-assembly-as1-pe-203.stp">04 · 装配体 AS1-PE-203</option>
+            <option value="05-dm1-id-214.stp">05 · 钻孔板 DM1-ID-214</option>
+            <option value="06-low-poly-benchy.stl">06 · STL 低面小船 Benchy (二进制)</option>
+            <option value="07-slotted-disk.stl">07 · STL 开槽圆盘 (ASCII)</option>
+            <option value="08-pr2-head-pan.stl">08 · STL PR2 机器人头部 (ASCII)</option>
+            <option value="BoomBox.glb">09 · GLB 音箱 BoomBox (CC0, 10MB)</option>
+            <option value="ToyCar.glb">10 · GLB 玩具车 ToyCar (CC0, 10.9万面)</option>
+          </select>
+        </label>
+        <button id="credits-btn" class="btn" title="第三方素材与开源许可">致谢</button>
+        <button id="open-btn" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          打开 CAD / STL 文件
+        </button>
+        <input id="file-input" type="file" accept=".step,.stp,.iges,.igs,.brep,.stl,.glb" hidden />
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-section">
+          <div class="section-title">模型信息</div>
+          <div class="model-meta" id="model-meta">
+            <div class="meta-empty">尚未加载模型</div>
+          </div>
+        </div>
+        <div class="sidebar-section" id="inspection-section" hidden>
+          <div class="section-title">基础网格检查</div>
+          <div id="inspection-summary" class="inspect-summary"></div>
+          <div id="inspection-detail" class="inspect-detail"></div>
+          <p class="inspect-note">基础几何参考，不替代专业切片与壁厚分析。</p>
+        </div>
+        <div class="sidebar-section flex-grow">
+          <div class="section-title row-between">
+            <span>装配层级</span>
+            <div class="tree-actions">
+              <button id="expand-all" title="全部展开">展开</button>
+              <button id="collapse-all" title="全部收起">收起</button>
+            </div>
+          </div>
+          <div class="tree-container" id="tree-container">
+            <div class="tree-empty">打开文件后显示零件树</div>
+          </div>
+        </div>
+        <div class="sidebar-section">
+          <div class="section-title">显示设置</div>
+          <div class="control-row">
+            <span>渲染模式</span>
+            <div class="segmented" id="render-mode">
+              <button data-mode="solid" class="active">实体</button>
+              <button data-mode="wireframe">线框</button>
+              <button data-mode="overlay">叠加</button>
+            </div>
+          </div>
+          <div class="control-row" id="deflection-row">
+            <span>网格精度</span>
+            <select id="deflection-select">
+              <option value="0.001">精细</option>
+              <option value="0.005" selected>标准</option>
+              <option value="0.02">快速</option>
+            </select>
+          </div>
+          <div class="control-row" id="smooth-row" hidden>
+            <label class="checkbox-label"><input type="checkbox" id="toggle-smooth" /> STL 平滑着色</label>
+          </div>
+          <div class="control-row">
+            <label class="checkbox-label"><input type="checkbox" id="export-visible-only" /> 仅导出可见零件</label>
+          </div>
+          <div class="control-row export-buttons">
+            <button id="export-stl-btn" class="btn btn-secondary" title="导出二进制 STL（合并可见网格）">导出 STL</button>
+            <button id="export-glb-btn" class="btn btn-secondary" title="导出 GLB（保留层级与颜色）">导出 GLB</button>
+          </div>
+          <div class="control-row">
+            <label class="checkbox-label"><input type="checkbox" id="toggle-grid" checked /> 地面网格</label>
+            <label class="checkbox-label"><input type="checkbox" id="toggle-axes" checked /> 坐标轴</label>
+          </div>
+        </div>
+      </aside>
+
+      <section class="viewport-wrap" id="viewport-wrap">
+        <div id="viewport"></div>
+
+        <div class="empty-state" id="empty-state">
+          <div class="drop-card">
+            <div class="drop-icon">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+            </div>
+            <h2>拖入 STEP / STL 工程文件开始查看</h2>
+            <p>支持 <code>.step</code> <code>.stp</code> <code>.stl</code> <code>.glb</code> <code>.iges</code> <code>.igs</code> <code>.brep</code></p>
+            <button class="btn btn-primary" id="empty-open-btn">选择本地文件</button>
+            <span class="privacy-hint">文件仅在您的浏览器内通过 WebAssembly 解析，绝不离开本机</span>
+          </div>
+        </div>
+
+        <div class="drag-overlay" id="drag-overlay">
+          <div class="drag-box">松开鼠标以加载模型</div>
+        </div>
+
+        <div class="loading-overlay" id="loading-overlay" hidden>
+          <div class="spinner"></div>
+          <div class="loading-text" id="loading-text">正在加载几何内核…</div>
+          <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
+        </div>
+
+        <div class="viewport-toolbar" id="viewport-toolbar" hidden>
+          <button data-view="iso" title="等轴测视图">等轴</button>
+          <button data-view="front" title="正视图 (Z+)">正视</button>
+          <button data-view="top" title="俯视图 (Y+)">俯视</button>
+          <button data-view="side" title="侧视图 (X+)">侧视</button>
+          <div class="divider"></div>
+          <button id="fit-btn" title="适应窗口 (F)">适应</button>
+          <button id="reset-btn" title="重置视角 (R)">重置</button>
+          <div class="divider"></div>
+          <button id="screenshot-btn" title="导出截图">截图</button>
+        </div>
+
+        <div class="statusbar" id="statusbar" hidden>
+          <div class="status-left" id="status-file"></div>
+          <div class="status-right" id="status-stats"></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="credits-modal" class="modal-overlay" hidden>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>第三方素材与开源许可</h3>
+          <button id="credits-close" class="btn">关闭</button>
+        </div>
+        <div class="modal-body">
+          <p>本扩展所有模型解析与渲染均在本地完成，不上传任何用户文件。</p>
+          <h4>示例模型（Sample Models）</h4>
+          <ul>
+            <li><strong>01–05 STEP / STP</strong>：CAX-IF 工业测试件（AS1-PE-203、DM1-ID-214 等），经 <a href="https://github.com/kovacsv/occt-import-js" target="_blank" rel="noreferrer">occt-import-js</a> 测试集分发，仅用于软件功能演示与兼容性测试。</li>
+            <li><strong>06 低面小船 Benchy</strong>：3D Benchy，原型 © Creative Tools，CC BY 3.0；低面网格由 Blender 3.1 导出。</li>
+            <li><strong>07 开槽圆盘</strong>：程序生成的 ASCII STL 几何测试件。</li>
+            <li><strong>08 PR2 机器人头部</strong>：Willow Garage PR2 Description，BSD 许可证（经 MoveIt moveit_resources 分发）。</li>
+            <li><strong>09 BoomBox</strong>：© 2017 Public Domain (CC0 1.0)，Microsoft；glTF 转换与分发遵循 CC0 1.0。</li>
+            <li><strong>10 ToyCar</strong>：© 2020 Guido Odendahl（初始车模）与 Eric Chadwick（场景与材质扩展），CC0 1.0。</li>
+          </ul>
+          <h4>开源组件（Open Source Libraries）</h4>
+          <ul>
+            <li><strong>Three.js</strong> — MIT License, © three.js authors。</li>
+            <li><strong>occt-import-js</strong> — LGPL-2.1，基于 Open CASCADE Technology (OCCT, LGPL-2.1)。本扩展在 Web Worker 中通过 WASM 调用其解析能力，未修改上游 Open CASCADE 几何算法，仅对 Embind JS 胶水层做了 MV3 CSP 兼容补丁（完整补丁随源码公开）。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/viewer.ts"></script>
+  </body>
+</html>

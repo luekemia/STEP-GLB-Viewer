@@ -1,0 +1,25 @@
+{
+  "name": "step-viewer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "icons": "node scripts/make-icons.mjs",
+    "preview": "vite preview",
+    "postinstall": "patch-package"
+  },
+  "dependencies": {
+    "occt-import-js": "^0.0.23",
+    "three": "^0.181.0"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.33",
+    "@types/node": "^24.10.0",
+    "@types/three": "^0.181.0",
+    "patch-package": "^8.0.1",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.0"
+  }
+}
