@@ -1,7 +1,7 @@
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({
     id: 'open-viewer',
-    title: '用 STEP Viewer 打开',
+    title: '用 STEP / GLB Viewer 打开',
     contexts: ['action'],
   });
 });

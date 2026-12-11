@@ -238,7 +238,7 @@ export function t(key: string, params?: Record<string, string | number>): string
 
 export function applyI18n(root: ParentNode = document) {
   document.documentElement.lang = isZh ? 'zh-CN' : 'en';
-  document.title = isZh ? 'STEP Viewer — 本地 CAD 查看器' : 'STEP Viewer — Local CAD & STL Viewer';
+  document.title = isZh ? 'STEP / GLB Viewer — 本地 CAD 与 3D 模型查看器' : 'STEP / GLB Viewer — Local CAD & 3D Model Viewer';
   root.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
     const key = el.dataset.i18n!;
     if (el instanceof HTMLInputElement && el.type !== 'button') return;

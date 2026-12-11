@@ -1,4 +1,4 @@
-# STEP Viewer — 本地 CAD / 3D 打印模型查看器
+# STEP / GLB Viewer — 本地 CAD / 3D 模型查看器
 
 [![Demo](https://img.shields.io/badge/在线演示-GitHub_Pages-2ea44f)](https://luekemia.github.io/step-viewer/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -8,7 +8,7 @@
 - **在线演示（GitHub Pages）**：https://luekemia.github.io/step-viewer/
 - **Chrome 扩展（Manifest V3）**：下载仓库后加载 `dist/` 目录即可使用
 
-![STEP Viewer 操作演示 — GLB PBR 材质、线框切换、STL 网格体检与导出咨询](docs/demo.gif)
+![STEP / GLB Viewer 操作演示 — GLB PBR 材质、线框切换、STL 网格体检与导出咨询](docs/demo.gif)
 
 ---
 
@@ -45,7 +45,7 @@
    ```
 2. 打开 Chrome 的 `chrome://extensions/` 页面，开启右上角「开发者模式」。
 3. 点击「加载已解压的扩展程序」，选择项目根目录下的 `dist/` 文件夹。
-4. 点击浏览器工具栏的 **STEP Viewer** 图标即可打开查看器。
+4. 点击浏览器工具栏的 **STEP / GLB Viewer** 图标即可打开查看器。
 
 ## 本地开发
 

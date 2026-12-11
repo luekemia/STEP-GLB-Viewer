@@ -41,7 +41,7 @@ export function exportBinaryStl(root: THREE.Object3D): { blob: Blob; triangleCou
 
   const buffer = new ArrayBuffer(84 + totalTriangles * 50);
   const view = new DataView(buffer);
-  const header = new TextEncoder().encode('Exported by STEP Viewer (local, no upload)');
+  const header = new TextEncoder().encode('Exported by STEP / GLB Viewer (local, no upload)');
   new Uint8Array(buffer, 0, Math.min(header.length, 80)).set(header.subarray(0, 80));
   view.setUint32(80, totalTriangles, true);
 
