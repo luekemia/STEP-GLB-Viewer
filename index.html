@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="./icons/icon32.png" />
     <script type="module" crossorigin src="./assets/viewer.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
-    <link rel="stylesheet" crossorigin href="./assets/viewer-BX59U8zW.css">
+    <link rel="stylesheet" crossorigin href="./assets/viewer-Wa2akTw_.css">
   </head>
   <body>
     <header class="topbar">
@@ -23,16 +23,10 @@
           <span>示例模型</span>
           <select id="sample-select">
             <option value="">选择示例…</option>
-            <option value="01-cube.stp">01 · 基础立方体</option>
-            <option value="02-rounded-cube.step">02 · 圆角立方体</option>
-            <option value="03-conical-surface.step">03 · 锥面零件</option>
-            <option value="04-assembly-as1-pe-203.stp">04 · 装配体 AS1-PE-203</option>
-            <option value="05-dm1-id-214.stp">05 · 钻孔板 DM1-ID-214</option>
-            <option value="06-low-poly-benchy.stl">06 · STL 低面小船 Benchy (二进制)</option>
-            <option value="07-slotted-disk.stl">07 · STL 开槽圆盘 (ASCII)</option>
-            <option value="08-pr2-head-pan.stl">08 · STL PR2 机器人头部 (ASCII)</option>
-            <option value="BoomBox.glb">09 · GLB 音箱 BoomBox (CC0, 10MB)</option>
-            <option value="ToyCar.glb">10 · GLB 玩具车 ToyCar (CC0, 10.9万面)</option>
+            <option value="01-boombox.glb">01 · GLB 音箱 BoomBox (CC0, 6千面)</option>
+            <option value="02-toycar.glb">02 · GLB 玩具车 ToyCar (CC0, 10.9万面)</option>
+            <option value="03-complex-corset.stl">03 · STL 复古束身衣 Corset (CC0, 1.8万面)</option>
+            <option value="04-stanford-bunny.stl">04 · STL Stanford 兔 (6.9万面)</option>
           </select>
         </label>
         <button id="credits-btn" class="btn" title="第三方素材与开源许可">致谢</button>
@@ -91,13 +85,25 @@
           <div class="control-row" id="smooth-row" hidden>
             <label class="checkbox-label"><input type="checkbox" id="toggle-smooth" /> STL 平滑着色</label>
           </div>
+          <div class="control-row color-row">
+            <span>显示颜色</span>
+            <div class="color-swatches" id="color-swatches">
+              <button data-color="" class="swatch original active" title="原色">A</button>
+              <button data-color="#3b4252" class="swatch" style="background:#3b4252" title="深灰"></button>
+              <button data-color="#2f6fed" class="swatch" style="background:#2f6fed" title="工业蓝"></button>
+              <button data-color="#e8793a" class="swatch" style="background:#e8793a" title="活力橙"></button>
+              <button data-color="#4e8c5a" class="swatch" style="background:#4e8c5a" title="军绿"></button>
+              <input type="color" id="custom-color" value="#b8c0d0" title="自定义颜色" />
+            </div>
+          </div>
           <div class="control-row">
             <label class="checkbox-label"><input type="checkbox" id="export-visible-only" /> 仅导出可见零件</label>
           </div>
           <div class="control-row export-buttons">
-            <button id="export-stl-btn" class="btn btn-secondary" title="导出二进制 STL（合并可见网格）">导出 STL</button>
-            <button id="export-glb-btn" class="btn btn-secondary" title="导出 GLB（保留层级与颜色）">导出 GLB</button>
+            <button id="export-stl-btn" class="btn btn-secondary" disabled title="导出功能暂未开放">导出 STL</button>
+            <button id="export-glb-btn" class="btn btn-secondary" disabled title="导出功能暂未开放">导出 GLB</button>
           </div>
+          <div class="export-notice">若需要导出功能，请联系作者</div>
           <div class="control-row">
             <label class="checkbox-label"><input type="checkbox" id="toggle-grid" checked /> 地面网格</label>
             <label class="checkbox-label"><input type="checkbox" id="toggle-axes" checked /> 坐标轴</label>
@@ -159,18 +165,35 @@
           <p>本扩展所有模型解析与渲染均在本地完成，不上传任何用户文件。</p>
           <h4>示例模型（Sample Models）</h4>
           <ul>
-            <li><strong>01–05 STEP / STP</strong>：CAX-IF 工业测试件（AS1-PE-203、DM1-ID-214 等），经 <a href="https://github.com/kovacsv/occt-import-js" target="_blank" rel="noreferrer">occt-import-js</a> 测试集分发，仅用于软件功能演示与兼容性测试。</li>
-            <li><strong>06 低面小船 Benchy</strong>：3D Benchy，原型 © Creative Tools，CC BY 3.0；低面网格由 Blender 3.1 导出。</li>
-            <li><strong>07 开槽圆盘</strong>：程序生成的 ASCII STL 几何测试件。</li>
-            <li><strong>08 PR2 机器人头部</strong>：Willow Garage PR2 Description，BSD 许可证（经 MoveIt moveit_resources 分发）。</li>
-            <li><strong>09 BoomBox</strong>：© 2017 Public Domain (CC0 1.0)，Microsoft；glTF 转换与分发遵循 CC0 1.0。</li>
-            <li><strong>10 ToyCar</strong>：© 2020 Guido Odendahl（初始车模）与 Eric Chadwick（场景与材质扩展），CC0 1.0。</li>
+            <li><strong>01 BoomBox</strong>：© 2017 Public Domain (CC0 1.0)，Microsoft；glTF 转换与分发遵循 CC0 1.0。</li>
+            <li><strong>02 ToyCar</strong>：© 2020 Guido Odendahl（初始车模）与 Eric Chadwick（场景与材质扩展），CC0 1.0。</li>
+            <li><strong>03 STL 复古束身衣 Corset</strong>：© 2017 UX3D / Microsoft，CC0 1.0；由官方 GLB 网格转换为 100mm 高二进制 STL。</li>
+            <li><strong>04 STL Stanford 兔</strong>：斯坦福大学图形实验室（Stanford Computer Graphics Laboratory）三维扫描公开测试数据，由 OBJ 转换为 120mm 高二进制 STL（69,451 三角面），仅用于软件性能与网格算法测试。</li>
           </ul>
           <h4>开源组件（Open Source Libraries）</h4>
           <ul>
             <li><strong>Three.js</strong> — MIT License, © three.js authors。</li>
             <li><strong>occt-import-js</strong> — LGPL-2.1，基于 Open CASCADE Technology (OCCT, LGPL-2.1)。本扩展在 Web Worker 中通过 WASM 调用其解析能力，未修改上游 Open CASCADE 几何算法，仅对 Embind JS 胶水层做了 MV3 CSP 兼容补丁（完整补丁随源码公开）。</li>
           </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="stl-export-modal" hidden>
+      <div class="modal-card stl-export-card">
+        <div class="modal-header">
+          <h3>导出 STL 提示</h3>
+          <button class="modal-close" id="stl-export-close" aria-label="关闭">×</button>
+        </div>
+        <div class="modal-body">
+          <p><strong>STL 格式仅包含三角面几何数据，不支持保存颜色、材质和贴图。</strong></p>
+          <p>当前模型包含 GLB 材质或贴图，导出为 STL 后再次打开会变成统一的纯色模型。</p>
+          <p class="muted">如需保留颜色、贴图与装配层级用于展示，建议选择「改为导出 GLB」；如仅用于 3D 打印切片，可继续导出 STL。</p>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" id="stl-export-cancel">取消</button>
+          <button class="btn btn-secondary" id="stl-export-instead-glb">改为导出 GLB</button>
+          <button class="btn btn-primary" id="stl-export-confirm">仍导出 STL</button>
         </div>
       </div>
     </div>
