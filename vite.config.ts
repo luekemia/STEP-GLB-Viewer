@@ -34,6 +34,7 @@ export default defineConfig({
       input: {
         viewer: resolve(rootDir, 'viewer.html'),
         popup: resolve(rootDir, 'popup.html'),
+        privacy: resolve(rootDir, 'privacy.html'),
         background: resolve(rootDir, 'src/background.ts'),
       },
       output: {

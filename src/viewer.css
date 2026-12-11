@@ -73,10 +73,16 @@ select {
 .export-buttons { gap: 8px !important; margin-bottom: 0 !important; }
 .export-buttons .btn { flex: 1; justify-content: center; }
 .export-notice {
+  display: block; width: 100%; box-sizing: border-box; cursor: pointer; font-family: inherit;
   font-size: 11px; color: #9aa6ba; background: rgba(255,255,255,0.04);
   border: 1px dashed #333d52; border-radius: 6px; padding: 6px 8px; margin: 6px 0 10px;
-  text-align: center; line-height: 1.5;
+  text-align: center; line-height: 1.5; transition: color 0.15s, border-color 0.15s;
 }
+.export-notice:hover { color: #e2e8f0; border-color: #5b84f5; background: rgba(91,132,245,0.08); }
+.contact-card { max-width: 420px; }
+.contact-perks { margin: 10px 0; padding-left: 18px; font-size: 13px; color: #c4ccdb; line-height: 1.7; }
+.contact-actions { justify-content: flex-end; gap: 8px; }
+a.btn { text-decoration: none; }
 
 .inspect-summary { font-size: 12px; font-weight: 600; padding: 6px 8px; border-radius: 6px; margin-bottom: 6px; }
 .inspect-summary.ok { color: #7ee0a3; background: rgba(46, 160, 96, 0.12); }

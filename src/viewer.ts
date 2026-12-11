@@ -6,10 +6,15 @@ import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { parseGlb } from './glb';
 import { inspectModel, type MeshInspection } from './inspect';
 import { downloadBlob, exportBinaryStl, exportGlb } from './exporters';
-
-const stlLoader = new STLLoader();
+import { applyI18n, t } from './i18n';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+applyI18n();
+$('model-meta').innerHTML = `<div class="meta-empty">${t('info.empty')}</div>`;
+$('tree-container').innerHTML = `<div class="tree-empty">${t('tree.empty')}</div>`;
+
+const stlLoader = new STLLoader();
 
 const viewport = $('viewport');
 const emptyState = $('empty-state');
@@ -109,10 +114,10 @@ async function loadBuffer(buffer: ArrayBuffer, name: string, size: number) {
   statusbar.hidden = false;
   toolbar.hidden = false;
   $('status-file').textContent = `${name} · ${formatBytes(size)}`;
-  $('status-stats').textContent = '解析中…';
-  $('model-meta').innerHTML = '<div class="meta-empty">解析中…</div>';
-  $('tree-container').innerHTML = '<div class="tree-empty">解析中…</div>';
-  setLoading(true, '正在读取文件…', 0.15);
+  $('status-stats').textContent = t('state.parsing');
+  $('model-meta').innerHTML = `<div class="meta-empty">${t('state.parsing')}</div>`;
+  $('tree-container').innerHTML = `<div class="tree-empty">${t('state.parsing')}</div>`;
+  setLoading(true, t('load.reading'), 0.15);
 
   const ext = name.split('.').pop()?.toLowerCase() || 'step';
   const isStl = ext === 'stl';
@@ -122,7 +127,7 @@ async function loadBuffer(buffer: ArrayBuffer, name: string, size: number) {
   $<HTMLInputElement>('toggle-smooth').checked = false;
 
   if (isGlb) {
-    setLoading(true, '正在解析 GLB 场景与材质…', 0.5);
+    setLoading(true, t('load.glb'), 0.5);
     try {
       const result = await parseGlb(buffer, name);
       if (requestId !== activeRequestId) return;
@@ -133,13 +138,13 @@ async function loadBuffer(buffer: ArrayBuffer, name: string, size: number) {
       renderModel();
     } catch (err) {
       setLoading(false);
-      showError(`GLB 解析失败：${err instanceof Error ? err.message : String(err)}`);
+      showError(t('err.glb', { msg: err instanceof Error ? err.message : String(err) }));
     }
     return;
   }
 
   if (isStl) {
-    setLoading(true, '正在解析 STL 三角网格…', 0.5);
+    setLoading(true, t('load.stl'), 0.5);
     await new Promise((r) => setTimeout(r, 30));
     try {
       const result = parseStl(buffer, name);
@@ -149,9 +154,9 @@ async function loadBuffer(buffer: ArrayBuffer, name: string, size: number) {
       currentFileName = name;
       currentFileSize = size;
       renderModel();
-      showToast('STL 不含颜色与材质，可在左侧「显示颜色」中更换外观', 'success');
+      showToast(t('toast.stlStyle'), 'success');
     } catch (err) {
-      showError(`STL 解析失败：${err instanceof Error ? err.message : String(err)}`);
+      showError(t('err.stl', { msg: err instanceof Error ? err.message : String(err) }));
     }
     return;
   }
@@ -160,7 +165,7 @@ async function loadBuffer(buffer: ArrayBuffer, name: string, size: number) {
 
   const timeoutId = window.setTimeout(() => {
     worker.terminate();
-    showError('解析超时（超过 45 秒），请尝试在左侧将「网格精度」切换为「快速」后重新打开。');
+    showError(t('err.timeout'));
   }, 45000);
 
   worker.onmessage = (e: MessageEvent) => {
@@ -187,7 +192,7 @@ async function loadBuffer(buffer: ArrayBuffer, name: string, size: number) {
   worker.onerror = (err: ErrorEvent) => {
     window.clearTimeout(timeoutId);
     worker.terminate();
-    showError(`解析线程异常：${err.message || 'WASM 加载失败'}`);
+    showError(t('err.worker', { msg: err.message || t('wasm.fail') }));
   };
 
   progressBar.style.width = '35%';
@@ -200,8 +205,8 @@ async function loadBuffer(buffer: ArrayBuffer, name: string, size: number) {
 }
 
 async function loadFile(file: File) {
-  if (file.size === 0) return showError('文件为空。');
-  if (file.size > 300 * 1024 * 1024) return showError('文件超过 300MB，浏览器内存可能不足。');
+  if (file.size === 0) return showError(t('err.empty'));
+  if (file.size > 300 * 1024 * 1024) return showError(t('err.tooLarge'));
   const buffer = await file.arrayBuffer();
   await loadBuffer(buffer, file.name, file.size);
 }
@@ -212,13 +217,16 @@ function renderModel() {
     currentResult.dimensions = computeDimensions(currentResult.meshes);
   }
   sceneManager.loadModel(currentResult);
-  $('status-stats').textContent = `${currentResult.partCount} 个网格 · ${currentResult.totalTriangles.toLocaleString()} 个三角面`;
+  $('status-stats').textContent = t('stats.meshesTris', {
+    meshes: currentResult.partCount,
+    tris: currentResult.totalTriangles.toLocaleString(),
+  });
   $('model-meta').innerHTML = `
-    <div class="meta-row"><span>文件名</span><strong title="${currentFileName}">${currentFileName}</strong></div>
-    <div class="meta-row"><span>文件大小</span><strong>${formatBytes(currentFileSize)}</strong></div>
-    <div class="meta-row"><span>网格数量</span><strong>${currentResult.partCount}</strong></div>
-    <div class="meta-row"><span>三角面数</span><strong>${currentResult.totalTriangles.toLocaleString()}</strong></div>
-    ${currentResult.dimensions ? `<div class="meta-row"><span>包围盒尺寸</span><strong>${currentResult.dimensions}</strong></div>` : ''}
+    <div class="meta-row"><span>${t('meta.fileName')}</span><strong title="${currentFileName}">${currentFileName}</strong></div>
+    <div class="meta-row"><span>${t('meta.fileSize')}</span><strong>${formatBytes(currentFileSize)}</strong></div>
+    <div class="meta-row"><span>${t('meta.meshes')}</span><strong>${currentResult.partCount}</strong></div>
+    <div class="meta-row"><span>${t('meta.triangles')}</span><strong>${currentResult.totalTriangles.toLocaleString()}</strong></div>
+    ${currentResult.dimensions ? `<div class="meta-row"><span>${t('meta.bounds')}</span><strong>${currentResult.dimensions}</strong></div>` : ''}
   `;
 
   currentInspection = inspectModel(currentResult);
@@ -226,19 +234,19 @@ function renderModel() {
   const detailEl = $('inspection-detail');
   $('inspection-section').hidden = false;
   const issues: string[] = [];
-  if (currentInspection.invalidVertices > 0) issues.push(`${currentInspection.invalidVertices} 个异常坐标`);
-  if (currentInspection.degenerateTriangles > 0) issues.push(`${currentInspection.degenerateTriangles} 个退化三角形`);
-  if (currentInspection.boundaryEdges > 0) issues.push(`${currentInspection.boundaryEdges} 条边界开放边`);
-  if (currentInspection.nonManifoldEdges > 0) issues.push(`${currentInspection.nonManifoldEdges} 条非流形边`);
+  if (currentInspection.invalidVertices > 0) issues.push(t('inspect.invalid', { n: currentInspection.invalidVertices }));
+  if (currentInspection.degenerateTriangles > 0) issues.push(t('inspect.degenerate', { n: currentInspection.degenerateTriangles }));
+  if (currentInspection.boundaryEdges > 0) issues.push(t('inspect.boundary', { n: currentInspection.boundaryEdges }));
+  if (currentInspection.nonManifoldEdges > 0) issues.push(t('inspect.nonManifold', { n: currentInspection.nonManifoldEdges }));
 
   if (currentInspection.isWatertight) {
     summaryEl.className = 'inspect-summary ok';
-    summaryEl.textContent = '✓ 封闭网格（无开放边）';
-    detailEl.textContent = '未发现退化三角形或异常坐标，可用于常规切片与网格导出。';
+    summaryEl.textContent = t('inspect.ok');
+    detailEl.textContent = t('inspect.okDesc');
   } else {
     summaryEl.className = 'inspect-summary warn';
-    summaryEl.textContent = issues.length > 0 ? `⚠ 存在 ${issues.length} 类网格问题` : '⚠ 未通过封闭检查';
-    detailEl.textContent = issues.length > 0 ? `${issues.join('；')}。` : '';
+    summaryEl.textContent = issues.length > 0 ? t('inspect.warn', { n: issues.length }) : t('inspect.warnFallback');
+    detailEl.textContent = issues.length > 0 ? `${issues.join('; ')}.` : '';
   }
   buildTree(currentResult.root);
 }
@@ -267,7 +275,7 @@ function createTreeNode(node: SceneNode, depth: number): HTMLLIElement {
   const checkbox = document.createElement('input');
   checkbox.type = 'checkbox';
   checkbox.checked = true;
-  checkbox.title = '显示/隐藏该节点及子零件';
+  checkbox.title = t('tree.toggle');
   row.appendChild(checkbox);
 
   const label = document.createElement('span');
@@ -330,11 +338,11 @@ fileInput.addEventListener('change', () => {
 sampleSelect.addEventListener('change', async () => {
   const name = sampleSelect.value;
   if (!name) return;
-  setLoading(true, '正在加载示例模型…', 0.2);
+  setLoading(true, t('load.sample'), 0.2);
   try {
     const url = new URL(`./sample-models/${name}`, window.location.href).href;
     const res = await fetch(url);
-    if (!res.ok) throw new Error(`加载失败 (HTTP ${res.status})`);
+    if (!res.ok) throw new Error(t('load.sampleFail', { status: res.status }));
     const buf = await res.arrayBuffer();
     await loadBuffer(buf, name, buf.byteLength);
   } catch (err) {
@@ -405,9 +413,9 @@ function doExportStl() {
   try {
     const { blob, triangleCount } = exportBinaryStl(sceneManager.getExportRoot(visibleOnly));
     downloadBlob(blob, `${baseFileName()}.stl`);
-    showToast(`已导出 STL（${triangleCount.toLocaleString()} 面）· 不含颜色贴图，保留外观请用 GLB`, 'success');
+    showToast(t('toast.stlExported', { n: triangleCount.toLocaleString() }), 'success');
   } catch (err) {
-    showToast(`导出 STL 失败：${err instanceof Error ? err.message : String(err)}`);
+    showToast(t('err.exportStl', { msg: err instanceof Error ? err.message : String(err) }));
   }
 }
 
@@ -449,9 +457,9 @@ async function doExportGlb() {
     sceneManager.restoreMaterials();
     const blob = await exportGlb(root);
     downloadBlob(blob, `${baseFileName()}.glb`);
-    showToast(`已导出 GLB（保留颜色与材质，${formatBytes(blob.size)}）`, 'success');
+    showToast(t('toast.glbExported', { size: formatBytes(blob.size) }), 'success');
   } catch (err) {
-    showToast(`导出 GLB 失败：${err instanceof Error ? err.message : String(err)}`);
+    showToast(t('err.exportGlb', { msg: err instanceof Error ? err.message : String(err) }));
   } finally {
     btn.disabled = false;
   }
@@ -475,6 +483,22 @@ $('screenshot-btn').addEventListener('click', () => {
   a.href = sceneManager.screenshot();
   a.download = `${currentFileName.replace(/\.[^.]+$/, '') || 'model'}.png`;
   a.click();
+});
+
+const AUTHOR_EMAIL = 'luekemia@gmail.com';
+const contactModal = $('contact-modal');
+$('contact-author-btn').addEventListener('click', () => { contactModal.hidden = false; });
+$('contact-close').addEventListener('click', () => { contactModal.hidden = true; });
+contactModal.addEventListener('click', (e) => {
+  if (e.target === contactModal) contactModal.hidden = true;
+});
+$('copy-email-btn').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(AUTHOR_EMAIL);
+    showToast(t('contact.copied', { email: AUTHOR_EMAIL }), 'success');
+  } catch {
+    window.location.href = `mailto:${AUTHOR_EMAIL}?subject=STEP%20Viewer%20Export%20Feature%20Inquiry`;
+  }
 });
 
 const creditsModal = $('credits-modal');
