@@ -1,6 +1,6 @@
 # STEP Viewer — 本地 CAD / 3D 打印模型查看器
 
-[![Deploy GitHub Pages](https://github.com/luekemia/step-viewer/actions/workflows/deploy.yml/badge.svg)](https://github.com/luekemia/step-viewer/actions/workflows/deploy.yml)
+[![Demo](https://img.shields.io/badge/在线演示-GitHub_Pages-2ea44f)](https://luekemia.github.io/step-viewer/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 在浏览器中**100% 本地解析** STEP / STL / GLB 工程与 3D 打印模型，支持网格质量检查、装配层级显隐以及 STL / GLB 导出。**无需安装大型 CAD 软件，所有文件不上传服务器。**
